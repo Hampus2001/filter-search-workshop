@@ -21,6 +21,9 @@ function App() {
   const [filter, setFilter] = useState("");
   const [onlyStock, setOnlyStock] = useState(false);
   const [sortDir, setSortDir] = useState("asc");
+  const [sortPrice, setSortPrice] = useState();
+  const [caseInsensitive, setCaseInsensitive] = useState(false);
+  const [globalSearch, setGlobalSearch] = useState(false);
 
   const runTests = () => {
     console.clear();
@@ -71,9 +74,14 @@ function App() {
   // Steg 7
   // Mini-app: filtrera, sortera, sök med regex
   let regex = null;
+  let flags = "";
+
+  if (caseInsensitive) flags += "i";
+  if (globalSearch) flags += "g";
+
   if (filter.trim() !== "") {
     try {
-      regex = new RegExp(filter, "i");
+      regex = new RegExp(filter, flags);
     } catch {
       regex = null;
     }
@@ -98,6 +106,10 @@ function App() {
     filtered = sortByName(filtered, sortDir);
   }
 
+  if (sortPrice) {
+    filtered = filtered.filter(priceAtMost(sortPrice));
+  }
+
   return (
     <div style={{ padding: "2rem", fontFamily: "sans-serif" }}>
       <h1>Avancerad JS</h1>
@@ -108,14 +120,43 @@ function App() {
         <button onClick={runTests}>Kör tester (se konsolen)</button>
       </section>
 
-      <section>
+      <section
+        style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
+      >
         <h2>Mini-app: Produktlista med filter & sök</h2>
-        <input
-          type="search"
-          placeholder="Sök (regex stöds)"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        />
+        <div
+          style={{
+            display: "flex",
+            gap: "1rem",
+            alignItems: "center",
+            flexWrap: "wrap",
+          }}
+        >
+          <input
+            type="search"
+            placeholder="Sök (regex stöds)"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          />
+
+          <label>
+            <input
+              type="checkbox"
+              checked={caseInsensitive}
+              onChange={() => setCaseInsensitive(!caseInsensitive)}
+            />
+            Case Insensitive
+          </label>
+
+          <label>
+            <input
+              type="checkbox"
+              checked={globalSearch}
+              onChange={() => setGlobalSearch(!globalSearch)}
+            />
+            Global search
+          </label>
+        </div>
         <select
           value={sortDir}
           onChange={(e) => {
@@ -133,6 +174,12 @@ function App() {
           />
           Endast i lager
         </label>
+
+        <input
+          type="number"
+          placeholder="price at most"
+          onChange={(e) => setSortPrice(e.target.value)}
+        />
 
         <div style={{ display: "grid", gap: ".5rem", marginTop: "1rem" }}>
           {filtered.map((p) => (

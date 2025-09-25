@@ -122,3 +122,23 @@ export function curry(fn) {
 
 export const priceAtMost = (max) => (item) => item.price <= max;
 // return Function – en predikatfunktion som kan användas i filter()
+
+//extra
+export function flattenDeep(arr) {
+  if (arr.length == 0) {
+    return [];
+  }
+
+  if (Array.isArray(arr[0])) {
+    return [...flattenDeep(arr[0]), ...flattenDeep(arr.slice(1))];
+  }
+
+  return [arr[0], ...flattenDeep(arr.slice(1))];
+}
+
+console.log(flattenDeep([1, [2, [3, [4, [5]]]]]));
+
+//extra
+export function compose(...fns) {
+  return (value) => fns.reduceRight((acc, fn) => fn(acc), value);
+}
